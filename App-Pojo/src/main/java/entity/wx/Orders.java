@@ -76,6 +76,10 @@ public class Orders implements Serializable {
     /* 预计送达时间（用户预约的时间段） */
 //    private String estimatedDeliveryTime;
 
+    /** 支付完成时间 */
+    private LocalDateTime checkoutTime;
+
+    //   /** 预计送达时间 */
     private LocalDateTime deliveryTime;
 
     /** 用户提交下单时间 */

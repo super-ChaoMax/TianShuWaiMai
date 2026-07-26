@@ -4,10 +4,11 @@ import entity.wx.Orders;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Mapper
-public interface OrdersMapper {
+public interface WXOrdersMapper {
 
     /**
      * 插入一条新订单记录
@@ -19,6 +20,11 @@ public interface OrdersMapper {
      * 根据订单ID修改订单状态（用于支付回调或订单状态更新）
      */
     void updateStatus(Long orderId, Integer status);
+
+    /**
+     * 根据订单ID修改（新增）订单支付事件
+     */
+    void updatePayCheckoutIime(Long orderId,  LocalDateTime payCheckoutTime);
 
 
     /**

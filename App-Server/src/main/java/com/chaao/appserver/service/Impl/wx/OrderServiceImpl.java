@@ -2,12 +2,10 @@ package com.chaao.appserver.service.Impl.wx;
 
 
 import cn.hutool.core.bean.BeanUtil;
-import com.chaao.appserver.mapper.OrderStatusLogMapper;
 import com.chaao.appserver.mapper.wx.AddressBookMapper;
 import com.chaao.appserver.mapper.wx.OrderDetailMapper;
-import com.chaao.appserver.mapper.wx.OrdersMapper;
+import com.chaao.appserver.mapper.wx.WXOrdersMapper;
 import com.chaao.appserver.mapper.wx.ShoppingCartMapper;
-import com.chaao.appserver.service.AddressBookService;
 import com.chaao.appserver.service.OrderService;
 import com.yourcompany.common.constant.OrdersConstant;
 import com.yourcompany.common.util.XueHuaiID;
@@ -35,14 +33,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static com.chaao.appserver.util.SecurityUtils.getCurrentUserId;
-
 @Slf4j
 @Service
 public class OrderServiceImpl implements OrderService {
 
     @Autowired
-    private OrdersMapper orderMapper;
+    private WXOrdersMapper orderMapper;
 
     //地址mapper
     @Autowired
@@ -211,6 +207,12 @@ public class OrderServiceImpl implements OrderService {
     }
 
 
+    @Override
+    public void updatePayCheckoutIime(Long orderId, LocalDateTime payCheckoutTime) {
+
+        orderMapper.updatePayCheckoutIime(orderId, payCheckoutTime);
+
+    }
 
     //订单列表
     @Override

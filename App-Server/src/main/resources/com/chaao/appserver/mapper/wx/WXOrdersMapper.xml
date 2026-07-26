@@ -3,7 +3,7 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="com.chaao.appserver.mapper.wx.OrdersMapper">
+<mapper namespace="com.chaao.appserver.mapper.wx.WXOrdersMapper">
 
     <!-- 插入订单 -->
     <insert id="insert" parameterType="entity.wx.Orders" useGeneratedKeys="true" keyProperty="id">
@@ -32,6 +32,12 @@
 <!--    根据订单id修改订单状态-->
     <update id="updateStatus">
         UPDATE orders SET status = #{status} WHERE id = #{orderId}
+    </update>
+
+
+<!--  根据订单id修改支付完成时间  -->
+    <update id="updatePayCheckoutIime">
+        UPDATE orders SET checkout_time = #{payCheckoutTime} WHERE id = #{orderId}
     </update>
 
 

@@ -113,7 +113,7 @@ public class JwtUtil {
             // 抛自定义异常，不抛原生运行时异常
             throw new BusinessException(401,"Token已过期，请重新登录",null);
         } catch (JwtException e) {
-            throw new RuntimeException("无效的 Token");
+            throw new BusinessException(403,"无效token",null);
         }
     }
 

@@ -92,11 +92,13 @@ public class SecurityConfig {
                                 "/index.html",
                                 "/ws/order/**",
                                 "/ws/admin/order/**",
+
 //                                "/wx/update/profile",
 //                                "/wx/get/phone",
 
                                 // 【必须添加】：根据报错日志，你的前端正在请求这个接口
                                 // 如果不放开，且用户未登录（或 Token 无效），就会报 403
+                                "/admin/order/**",
 //                                "/wx/dish/list",      // 精确匹配当前报错接口
 //                                "/wx/dish/**",        // 放行所有菜品相关接口（推荐）
 //                                "/wx/shoppingCart/**",// 放行购物车接口（对应你之前的另一个报错）
@@ -106,7 +108,10 @@ public class SecurityConfig {
                                 "/ws/aw/pay/**",
 
                                 "/swagger-ui/**",
-                                "/v3/api-docs/**"
+                                "/v3/api-docs/**",
+
+
+                                "/DishAdmin/dish/**"
                         ).permitAll()
 
                         // 其他所有请求都需要认证

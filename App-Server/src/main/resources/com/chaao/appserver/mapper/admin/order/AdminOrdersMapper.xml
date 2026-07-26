@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chaao.appserver.mapper.admin.order.AdminOrdersMapper">
+
+    <select id="pageQuery" resultType="entity.wx.Orders">
+        SELECT * FROM orders
+        <where>
+            deleted = 0
+            <!-- 状态筛选 -->
+            <if test="query.status != null">
+                AND status = #{query.status}
+            </if>
+            <!-- 订单号模糊查询 -->
+            <if test="query.number != null and query.number != ''">
+                AND number LIKE CONCAT('%',#{query.number},'%')
+            </if>
+            <!-- 手机号模糊查询 -->
+            <if test="query.phone != null and query.phone != ''">
+                AND phone LIKE CONCAT('%',#{query.phone},'%')
+            </if>
+            <!-- 开始时间 -->
+            <if test="query.beginTime != null">
+                AND order_time &gt;= #{query.beginTime}
+            </if>
+            <!-- 结束时间 -->
+            <if test="query.endTime != null">
+                AND order_time &lt;= #{query.endTime}
+            </if>
+        </where>
+        ORDER BY order_time DESC
+        LIMIT #{start},#{pageSize}
+    </select>
+
+    <select id="countQuery" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM orders WHERE deleted = 0
+    </select>
+
+    <select id="getById" resultType="entity.wx.Orders">
+        SELECT * FROM orders WHERE id = #{id} AND deleted = 0
+    </select>
+
+    <update id="updateStatus">
+        UPDATE orders SET status = #{status},update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="cancelOrder">
+        UPDATE orders SET status=5,cancel_time=NOW(),remark=#{cancelReason},update_time=NOW() WHERE id=#{id}
+    </update>
+
+    <select id="countByStatus" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM orders WHERE status=#{status} AND deleted=0
+    </select>
+
+    <select id="countAll" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM orders WHERE deleted=0
+    </select>
+
+</mapper>

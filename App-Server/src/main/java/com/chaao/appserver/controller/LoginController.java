@@ -1,5 +1,6 @@
 package com.chaao.appserver.controller;
 
+import com.chaao.appserver.exception.BusinessException;
 import com.chaao.appserver.service.SpringSecurity.LoginUser;
 import com.chaao.appserver.service.SpringSecurity.UserDetailServiceImpl;
 import com.chaao.appserver.service.WxUserService;
@@ -11,11 +12,13 @@ import entity.wx.WxUser;
 import io.swagger.annotations.ApiParam;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -126,6 +129,21 @@ SpringSecurity 内部自动去找项目中唯一实现 UserDetailsService 的类
         } catch (Exception e) {
             log.error("微信登录异常：", e);
             return Result.error("微信登录失败");
+        }
+    }
+
+
+    @GetMapping("/checkToken")
+    public Result checkToken(HttpServletRequest request){
+        log.info("检查token：{}", request.getHeader("Authorization"));
+        String token = request.getHeader("Authorization").replace("Bearer ","");
+        try {
+            log.info("检查token：{}", token);
+            jwtUtil.parseToken(token);
+            log.info("token有效：{}", token);
+            return Result.success();
+        }catch (BusinessException e){
+            return Result.error(401,"token失效");
         }
     }
 

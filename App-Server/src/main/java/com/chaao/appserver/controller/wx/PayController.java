@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.*;
 import vo.Result;
 import vo.wx.PayRespVO;
 
+import java.time.LocalDateTime;
+
 @Slf4j
 @RestController
 @RequestMapping("/wx/pay")
@@ -126,6 +128,9 @@ public class PayController {
         //修改订单状态（待配送）
             //string转换成LONG
         orderService.updateStatus(Long.parseLong(payOrderDTO.getOrderNo()), 2);// 修改订单状态为待配送
+
+        //并且修改订单支付时间
+        orderService.updatePayCheckoutIime(Long.parseLong(payOrderDTO.getOrderNo()), LocalDateTime.now());
 
         //并且添加订单修改日志
         orderLogService.saveStatusLog(

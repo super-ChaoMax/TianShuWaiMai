@@ -1,12 +1,11 @@
 package com.chaao.appserver.service.Impl;
 
 import com.chaao.appserver.mapper.wx.OrderDetailMapper;
-import com.chaao.appserver.mapper.wx.OrdersMapper;
+import com.chaao.appserver.mapper.wx.WXOrdersMapper;
 import com.chaao.appserver.service.AWOrderService;
 import entity.wx.OrderDetail;
 import entity.wx.Orders;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import vo.admin.OrderInfoVO;
@@ -19,7 +18,7 @@ import java.util.List;
 public class AWOrderServiceImpl implements AWOrderService {
 
     @Autowired
-    OrdersMapper ordersmapper;
+    WXOrdersMapper ordersmapper;
 
     @Autowired
     OrderDetailMapper orderdetailmapper;
