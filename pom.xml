@@ -78,6 +78,13 @@
       </dependency>
 
 
+<!--spring-boot-starter-web
+整合了全套网页 / 接口开发必备包：
+SpringMVC 核心
+Tomcat 内置服务器
+JSON 序列化、请求解析、文件上传、跨域、参数绑定等
+-->
+
 
 
 

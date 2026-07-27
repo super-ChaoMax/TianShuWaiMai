@@ -3,17 +3,24 @@ package com.chaao.appserver.service.Impl.admin.dish;
 import com.alibaba.fastjson2.JSON;
 import com.chaao.appserver.mapper.admin.dish.DishAdminMapper;
 import com.chaao.appserver.service.DishAdminService;
+import com.chaao.appserver.util.UploadFile;
 import com.yourcompany.common.util.XueHuaiID;
 import dto.admin.dish.DishPageQueryDTO;
 import entity.admin.dish.AdminDish;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.multipart.MultipartFile;
 import vo.PageResult;
 import vo.admin.dish.AdminDishVO;
 
+import java.io.File;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 
@@ -23,6 +30,15 @@ import java.util.UUID;
 public class DishAdminServiceImpl implements DishAdminService {
 
     private final DishAdminMapper dishAdminMapper;
+
+
+    @Autowired
+     private UploadFile uploadfile;
+
+    //编程事务
+    @Autowired
+    private TransactionTemplate transactionTemplate; // 编程事务
+
 
     @Override
     public PageResult<AdminDishVO> pageQuery(DishPageQueryDTO dto) {
@@ -38,25 +54,59 @@ public class DishAdminServiceImpl implements DishAdminService {
     }
 
     @Override
-    @Transactional
+//    @Transactional
     public void save(AdminDishVO dishVO) {
         log.info("新增菜品：{}", dishVO);
-        AdminDish dish = new AdminDish();
-        dish.setId(XueHuaiID.generateUserId());
-        dish.setName(dishVO.getName());
-        dish.setCategoryId(dishVO.getCategoryId());
-        dish.setPrice(dishVO.getPrice());
-        dish.setImage(dishVO.getImage());
-        dish.setDescription(dishVO.getDescription());
-        dish.setStatus(1); // 默认上架
-        // flavors → JSON
-        dish.setFlavorJson(JSON.toJSONString(dishVO.getFlavors()));
-        dish.setCreateTime(LocalDateTime.now());
-        dish.setUpdateTime(LocalDateTime.now());
-        dish.setVersion(1L);
-        dish.setDeleted(0);
-        dishAdminMapper.insert(dish);
+
+        // 1. 先执行非事务操作（OSS上传）
+        // 如果这里报错，直接抛出异常，代码不会往下走，数据库绝对安全
+        String imageUrl;
+        try {
+            imageUrl = uploadfile.uploadFileOSS(dishVO.getGetImage());
+        } catch (Exception e) {
+            log.error("OSS上传失败，终止菜品保存", e);
+            throw new RuntimeException("图片上传失败，请重试"); // 阻断后续流程
+        }
+
+        //        必须开启事务保存原子性
+        transactionTemplate.execute(status -> {
+            try {
+                AdminDish dish = new AdminDish();
+                dish.setId(XueHuaiID.generateUserId());
+                dish.setName(dishVO.getName());
+                dish.setCategoryId(dishVO.getCategoryId());
+                dish.setPrice(dishVO.getPrice());
+
+
+                //这里等待处理吧他存入oss后获取地址然后放入img
+                dish.setImage(imageUrl);
+
+
+                dish.setDescription(dishVO.getDescription());
+                dish.setStatus(1); // 默认上架
+                // flavors → JSON
+                dish.setFlavorJson(JSON.toJSONString(dishVO.getFlavors()));
+                dish.setCreateTime(LocalDateTime.now());
+                dish.setUpdateTime(LocalDateTime.now());
+                dish.setVersion(1L);
+                dish.setDeleted(0);
+                dishAdminMapper.insert(dish);
+
+                return true;
+
+            } catch (Exception e) {
+                log.error("添加菜品失败", e);
+                status.setRollbackOnly();   // 设置回滚
+                return false;   // 返回false，表示添加失败
+            }
+
+
+        });
+
+
     }
+
+
 
     @Override
     public AdminDishVO getById(Long id) {

@@ -3,6 +3,12 @@
   spring:
     application:
       name: App-Server
+    servlet:
+      multipart:
+        # 单个文件最大大小，建议设为 10MB 或更大
+        max-file-size: 10MB
+        # 单次请求总数据大小，建议设为 10MB 或更大
+        max-request-size: 10MB
 
     # 数据库配置（windows）
     datasource:
@@ -31,6 +37,12 @@
 
   
   
-  
+  # 阿里云配置
+  aliyun:
+    oss:
+      endpoint: ${sky.aliyun.oss.endpoint}  # 替换为您的 Bucket 对应地域节点
+      access-key-id: ${sky.aliyun.oss.access-key-id}     # 推荐使用环境变量，避免明文
+      access-key-secret: ${sky.aliyun.oss.access-key-secret}
+      bucket-name: ${sky.aliyun.oss.bucket-name}          # 替换为您的 Bucket 名称
   
   

@@ -10,6 +10,7 @@ import vo.PageResult;
 import vo.Result;
 import vo.admin.dish.AdminDishVO;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -38,7 +39,22 @@ public class DishAdminController {
      * 新增菜品
      */
     @PostMapping
-    public Result<Void> save(@RequestBody AdminDishVO dishVO) {
+    public Result<Void> save( @RequestParam("image") MultipartFile image, // 1. 专门用来接收图片文件
+                              @RequestParam("name") String name,          // 2. 接收普通表单字段
+                              @RequestParam("categoryId") Long categoryId,
+                              @RequestParam("price") BigDecimal price,
+                              @RequestParam("description") String description,
+                              @RequestParam("categoryName") String categoryName) {
+
+        // 3. 将接收到的参数封装到 VO 对象中
+        AdminDishVO dishVO = new AdminDishVO();
+        dishVO.setName(name);
+        dishVO.setCategoryId(categoryId);
+        dishVO.setPrice(price);
+        dishVO.setDescription(description);
+        dishVO.setCategoryName(categoryName);
+        dishVO.setGetImage(image);
+        log.info("管理端的新增菜品参数：{}", dishVO);
         dishService.save(dishVO);
         return Result.success();
     }
@@ -75,6 +91,7 @@ public class DishAdminController {
      */
     @DeleteMapping
     public Result<Void> delete(@RequestParam List<Long> ids) {
+        log.info("批量删除菜品，ids：{}", ids);
         dishService.deleteBatch(ids);
         return Result.success();
     }

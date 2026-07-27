@@ -68,4 +68,6 @@ public class AdminCategoryController {
     public Result<Category> info(@PathVariable Long id) {
         return Result.success(categoryService.getById(id));
     }
+
+
 }

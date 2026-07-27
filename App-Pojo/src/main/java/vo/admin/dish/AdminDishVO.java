@@ -2,6 +2,7 @@ package vo.admin.dish;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -17,7 +18,9 @@ public class AdminDishVO {
     private Long categoryId;
     private String categoryName; // 分类名，关联查询
     private BigDecimal price;     // 元
+
     private String image;
+    private MultipartFile getImage;
     private String description;
     private Integer status;
     private List<Flavor> flavors; // 前端格式

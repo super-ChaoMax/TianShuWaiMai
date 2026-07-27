@@ -2,8 +2,7 @@ package com.chaao.appserver.util;
 
 import com.aliyun.oss.OSS;
 import com.aliyun.oss.model.ObjectMetadata;
-import io.jsonwebtoken.*;
-import io.jsonwebtoken.security.Keys;
+
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,7 +37,7 @@ public class AliyunOssUtil {
         try (InputStream inputStream = file.getInputStream()) {
             ObjectMetadata metadata = new ObjectMetadata();
             metadata.setContentType(file.getContentType());
-            
+
             ossClient.putObject(bucketName, objectName, inputStream, metadata);
             log.info("文件上传成功: {}", objectName);
             return getFileUrl(objectName);
