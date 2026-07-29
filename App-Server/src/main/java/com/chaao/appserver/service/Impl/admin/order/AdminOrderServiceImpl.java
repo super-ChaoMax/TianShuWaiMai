@@ -75,8 +75,7 @@ public class AdminOrderServiceImpl implements AdminOrderService {
             vo.setDishId(detail.getDishId());
             vo.setSetmealId(detail.getSetmealId());
             vo.setNumber(detail.getNumber());
-            // 元转分
-            vo.setAmount(detail.getAmount().multiply(new BigDecimal(100)).intValue());
+            vo.setAmount(detail.getAmount().intValue());
             vo.setDishFlavor("");
             return vo;
         }).collect(Collectors.toList());
@@ -152,7 +151,7 @@ public class AdminOrderServiceImpl implements AdminOrderService {
         vo.setOrderType(1); // 固定外卖
         vo.setStatus(orders.getStatus());
         // 金额 元 -> 分
-        vo.setAmount(orders.getAmount().multiply(new BigDecimal(100)).intValue());
+        vo.setAmount(orders.getAmount().intValue());
         vo.setPayMethod(orders.getPayMethod());
         // 支付状态判断
         if(orders.getCheckoutTime() == null){

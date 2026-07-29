@@ -28,6 +28,7 @@ public class AdminDishVO {
     private LocalDateTime createTime;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updateTime;
+    private String flavorsjsonzhongzhuan;
 
     // 内部类：口味
     @Data

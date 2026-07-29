@@ -48,4 +48,9 @@ public interface DishAdminMapper {
      * 根据分类ID查询上架菜品
      */
     List<AdminDishVO> listByCategoryId(Long categoryId);
+
+    /**
+     * 根据IDs查询菜品
+     */
+    List<AdminDish> selectBatchIds(@Param("ids") List<Long> ids);
 }

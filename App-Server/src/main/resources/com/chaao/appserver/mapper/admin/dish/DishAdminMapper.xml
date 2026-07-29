@@ -115,4 +115,16 @@
         WHERE d.category_id = #{categoryId} AND d.status = 1 AND d.deleted = 0
     </select>
 
+
+<!--    根据ids查询出来-->
+    <select id="selectBatchIds" resultType="entity.admin.dish.AdminDish">
+        SELECT id, category_id
+        FROM dish
+        WHERE deleted = 0
+        AND id IN
+        <foreach collection="ids" open="(" separator="," close=")" item="item">
+            #{item}
+        </foreach>
+    </select>
+
 </mapper>

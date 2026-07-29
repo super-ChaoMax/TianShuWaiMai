@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chaao.appserver.mapper.admin.setemal.SetmealDishAdminMapper">
+    <!-- 批量新增套餐菜品 -->
+
+    <insert id="insertBatch">
+        INSERT INTO setmeal_dish(id,setmeal_id,dish_id,copies)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.id},#{item.setmealId},#{item.dishId},#{item.copies})
+        </foreach>
+    </insert>
+
+    <update id="deleteBySetmealId">
+        UPDATE setmeal_dish
+        SET deleted = 1
+        WHERE setmeal_id = #{setmealId} AND deleted = 0
+    </update>
+
+    <select id="getDishVOBySetmealId" resultType="vo.admin.setemal.SetmealDishVOAdmin">
+        SELECT sd.setmeal_id setmealId,
+        sd.dish_id dishId,
+        d.name name,
+        d.price price,
+        sd.copies copies
+        FROM setmeal_dish sd
+        LEFT JOIN dish d ON sd.dish_id = d.id
+        WHERE sd.setmeal_id = #{setmealId} AND sd.deleted = 0
+    </select>
+</mapper>

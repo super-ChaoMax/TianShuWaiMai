@@ -1,9 +1,11 @@
 package com.chaao.appserver.filter;
 
+import com.chaao.appserver.exception.BusinessException;
 import com.chaao.appserver.service.SpringSecurity.LoginUser;
 import com.chaao.appserver.service.SpringSecurity.UserDetailServiceImpl;
 import com.chaao.appserver.util.JwtUtil;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,6 +16,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import vo.Result;
 
 import java.io.IOException;
 
@@ -111,6 +114,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             // 因为如果是公开接口，即使 Token 无效也应该允许访问；
             // 如果是受保护接口，Spring Security 后续发现 SecurityContext 为空，会自动抛出 401。
             log.warn("JWT Token 校验失败: {}", e.getMessage());
+            if (e instanceof ExpiredJwtException) {
+                // 刷新 Token
+                log.warn("Token 已过期，请重新登录");
+//                Result.error(401, "Token 已过期，请重新登录", null);
+                throw new BusinessException( 401, "Token 已过期，请重新登录", null);
+            }
         } finally {
             // 8. 【修复4：彻底清理】无论 try 块中是否发生异常或提前 return，finally 都会执行
             // 必须清空 ThreadLocal，防止内存泄漏和并发环境下的身份污染

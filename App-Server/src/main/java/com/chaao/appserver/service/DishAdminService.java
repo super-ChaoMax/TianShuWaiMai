@@ -1,6 +1,7 @@
 package com.chaao.appserver.service;
 
 import dto.admin.dish.DishPageQueryDTO;
+import entity.admin.dish.AdminDish;
 import vo.PageResult;
 import vo.admin.dish.AdminDishVO;
 
@@ -42,4 +43,9 @@ public interface DishAdminService {
      * 根据分类ID查询
      */
     List<AdminDishVO> listByCategoryId(Long categoryId);
+
+    /**
+     * 根据ids查询出id和分类
+     */
+    List<AdminDish> selectBatchIds(List<Long> ids);
 }

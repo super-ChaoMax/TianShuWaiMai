@@ -1,6 +1,7 @@
 package com.chaao.appserver.config;
 
 import com.chaao.appserver.filter.JwtAuthenticationFilter;
+import com.chaao.appserver.filter.ShopStatusFilter;
 import com.chaao.appserver.service.SpringSecurity.UserDetailServiceImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -30,6 +31,9 @@ public class SecurityConfig {
 
     @Autowired
     private UserDetailServiceImpl userDetailService;
+
+    @Autowired
+    private ShopStatusFilter shopStatusFilter;  // ←新增这一行
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -92,6 +96,7 @@ public class SecurityConfig {
                                 "/index.html",
                                 "/ws/order/**",
                                 "/ws/admin/order/**",
+                                "/ws/shop/**",
 
 //                                "/wx/update/profile",
 //                                "/wx/get/phone",
@@ -111,15 +116,18 @@ public class SecurityConfig {
                                 "/v3/api-docs/**",
 
 
-                                "/DishAdmin/dish/**"
+                                "/DishAdmin/dish/**",
+                                "/SetmealAdmin/setmeal/**",
+                                "/wx/shop/status"
                         ).permitAll()
 
                         // 其他所有请求都需要认证
                         .anyRequest().authenticated()
                 )
                 // JWT过滤器放在账号密码过滤器前面
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
-
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                // 【新增】店铺营业状态过滤器，放在JWT之后
+                .addFilterAfter(shopStatusFilter, JwtAuthenticationFilter.class);
         return http.build();
     }
 }

@@ -18,7 +18,7 @@ public class UploadFile {
     @Autowired
     private AliyunOssUtil ossUtil;
 
-    public String uploadFileOSS(MultipartFile file) {
+    public String uploadFileOSS(String qianzhui,MultipartFile file) {
         // 2. 核心优化：将文件上传移到事务之外！
         // 文件上传是网络IO，非常耗时。如果放在事务里，会导致数据库连接被长时间占用。
         String imageUrl = null;
@@ -34,7 +34,7 @@ public class UploadFile {
 
                 //我们再加上当前系统时间作为文件夹，而文件名的话：用UUID + 原始文件名
                 String nowTime = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy/MMdd"));
-                String dir="dish/images/" + nowTime + "/";
+                String dir=qianzhui + nowTime + "/";
 
                 //3.优化: 我们用UUID（java提供的） 来生成一个唯一的文件名
                 String uuid = UUID.randomUUID().toString();

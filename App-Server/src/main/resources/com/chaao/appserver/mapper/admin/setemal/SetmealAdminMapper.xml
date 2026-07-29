@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chaao.appserver.mapper.admin.setemal.SetmealAdminMapper">
+    <resultMap id="SetmealVOResultMap" type="vo.admin.setemal.SetmealVOAdmin">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="category_name" property="categoryName"/>
+        <result column="price" property="price"/>
+        <result column="image" property="image"/>
+        <result column="description" property="description"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="pageQuery" resultMap="SetmealVOResultMap">
+        SELECT s.*, c.name category_name
+        FROM setmeal s
+        LEFT JOIN category c ON s.category_id = c.id
+        WHERE s.deleted = 0
+        <if test="dto.name != null and dto.name != ''">
+            AND s.name LIKE CONCAT('%',#{dto.name},'%')
+        </if>
+        <if test="dto.categoryId != null">
+            AND s.category_id = #{dto.categoryId}
+        </if>
+        <if test="dto.status != null">
+            AND s.status = #{dto.status}
+        </if>
+        ORDER BY s.update_time DESC
+    </select>
+
+    <select id="getById" resultMap="SetmealVOResultMap">
+        SELECT s.*, c.name category_name
+        FROM setmeal s
+        LEFT JOIN category c ON s.category_id = c.id
+        WHERE s.id = #{id} AND s.deleted = 0
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO setmeal
+        (id,name,category_id,price,image,description,status,version,deleted)
+        VALUES( #{id},#{name},#{categoryId},#{price},#{image},#{description},#{status},1,0)
+    </insert>
+
+    <update id="update">
+        UPDATE setmeal
+        <set>
+            <if test="name != null">
+                name = #{name},
+            </if>
+            <if test="categoryId != null">
+                category_id = #{categoryId},
+            </if>
+            <if test="price != null">
+                price = #{price},
+            </if>
+            <if test="image != null">
+                image = #{image},
+            </if>
+            <if test="description != null">
+                description = #{description},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            version = version + 1
+        </set>
+        WHERE id = #{id} AND version = #{version} AND deleted = 0
+    </update>
+
+    <update id="deleteBatch">
+        UPDATE setmeal
+        SET deleted = 1
+        WHERE id IN
+        <foreach collection="ids" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </update>
+</mapper>
